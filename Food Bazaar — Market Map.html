@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Food Bazaar — Market Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f1e0;--ink:#1b1a1a;--muted:#6f6e63;--red:#dc463b;--green:#234b36;--cream:#f8f0d9;--yellow:#f0dc5a;--card:#f5f1e0;--line:#cfcab4;--stage:#efe9d2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--ink:#f3ecd6;--muted:#a9a891;--card:#1a251e;--line:#34443a;--stage:#1b2820}}
+:root[data-theme="dark"]{--bg:#121a15;--ink:#f3ecd6;--muted:#a9a891;--card:#1a251e;--line:#34443a;--stage:#1b2820}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;overflow-x:hidden}
+.disp{font-family:Anton,Impact,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-style:italic}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px clamp(16px,4vw,44px);border-bottom:1px solid var(--line);gap:12px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo b{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:19px;line-height:.85;display:block}
+.logo small{font-size:8px;letter-spacing:.22em;text-transform:uppercase}
+nav{display:flex;gap:24px;align-items:center;font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+nav a{color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(220,70,59,.18)}
+@media(max-width:760px){nav .hide{display:none}}
+.hero{padding:clamp(36px,7vw,90px) clamp(16px,4vw,44px) 28px}
+.eyebrow{display:flex;align-items:center;gap:14px;color:var(--green);font-weight:700;letter-spacing:.22em;font-size:12px;text-transform:uppercase}
+.eyebrow:before{content:"";width:36px;height:1px;background:var(--green)}
+.hero h1{margin:16px 0 0;font-size:clamp(56px,11vw,150px);line-height:.85;font-weight:400}
+.hero h1 em{display:block;color:var(--red);text-transform:none;font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.03em;font-size:1.05em;line-height:.9}
+.hero p{max-width:520px;color:var(--muted);line-height:1.6;margin:22px 0 0}
+main{padding:28px clamp(16px,4vw,44px) 60px}
+.explore{display:block}
+@media(max-width:960px){.explore{grid-template-columns:1fr}}
+.stagewrap{border:1px solid var(--line);background:var(--stage);position:relative;overflow:hidden}
+.stagehead{position:absolute;top:18px;left:22px;z-index:3;pointer-events:none}
+.stagehead h3{margin:0;font-family:Anton,sans-serif;letter-spacing:.14em;font-size:15px;text-transform:uppercase}
+.stagehead p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.stagehead{max-width:calc(100% - 150px)}
+#stage{height:min(66vh,620px);min-height:430px;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+canvas{display:block;width:100%;height:100%}
+.zoom{position:absolute;top:16px;right:16px;display:flex;gap:8px;z-index:3}
+.zoom button{width:46px;height:46px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
+.hint{position:absolute;left:18px;bottom:12px;z-index:3;display:flex;gap:10px;align-items:center;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-top:1px solid var(--line);background:var(--card)}
+.bar .m b{font-family:Anton,sans-serif;font-weight:400;letter-spacing:.1em;font-size:13px;text-transform:uppercase;display:block}
+.bar .m span{color:var(--muted);font-size:14px}
+.btn{background:var(--green);color:#f8f0d9;border:0;padding:16px 22px;font:700 13px 'DM Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#1b3a2a}
+.pad{position:absolute;left:16px;bottom:56px;z-index:4;display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
+.pad button{background:rgba(35,75,54,.85);color:#f8f0d9;border:0;font-size:20px;border-radius:50%;touch-action:none}
+.pad .u{grid-column:2}
+body.walk .pad{display:grid}
+@media(hover:hover) and (pointer:fine){body.walk .pad{display:none}}
+.panel{background:var(--green);color:var(--cream);padding:28px 30px;display:flex;flex-direction:column;min-height:420px;position:relative;overflow:hidden}
+.panel .top{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;opacity:.85}
+.panel .top span:last-child{font-family:Anton,sans-serif;font-weight:400;color:var(--yellow);letter-spacing:.12em}
+.icon{width:76px;height:76px;border-radius:50%;background:var(--yellow);color:var(--green);display:grid;place-items:center;font-size:34px;margin:44px 0 26px}
+.panel h2{margin:0;font-size:clamp(44px,5vw,60px);font-weight:400;line-height:.95;color:var(--cream)}
+.panel .tag{font-size:32px;margin:14px 0 18px;color:var(--cream)}
+.panel .desc{line-height:1.65;opacity:.9;font-size:15px;margin:0 0 24px;padding-bottom:22px;border-bottom:1px solid rgba(248,240,217,.25)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.facts h4{margin:0 0 6px;font-size:12px;letter-spacing:.22em;opacity:.7;font-weight:700}
+.facts p{margin:0;font-weight:500;line-height:1.4}
+.bring{margin-top:auto;padding-top:28px}
+.bring button{width:100%;background:var(--cream);color:var(--green);border:0;padding:20px;display:flex;justify-content:space-between;font:700 14px 'DM Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.find{margin-top:44px}
+.find .hd{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.find h3{margin:0;color:var(--green);letter-spacing:.2em;font-size:14px;text-transform:uppercase}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .find h3{color:var(--yellow)}}
+.find .hd span{color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:16px 17px;font:700 14px 'DM Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.chip:hover{border-color:var(--green)}
+.chip.on{background:var(--green);color:var(--cream);border-color:var(--green);box-shadow:inset 0 -3px 0 var(--yellow)}
+.jump{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:34px;flex-wrap:wrap;color:var(--muted);font-weight:700;letter-spacing:.14em;font-size:14px;text-transform:uppercase}
+.jump button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.jump button.on{background:var(--green);color:var(--cream)}
+.find{margin:0 0 20px}
+.find .hd h3{font-size:12px}
+.find .hd span{font-size:13px}
+.find .chips{gap:8px;margin-top:10px}
+.find .chip{padding:8px 13px;font-size:12px;letter-spacing:.08em}
+.sbox{display:flex;margin-top:10px;max-width:560px}
+.sbox input{flex:1;min-width:0;padding:11px 14px;border:1px solid var(--line);border-right:0;background:var(--card);color:var(--ink);font:500 15px 'DM Sans',sans-serif;border-radius:0}
+.sbox input:focus{outline:2px solid var(--green);outline-offset:-2px}
+.sbox button{padding:0 20px;border:0;background:var(--green);color:#f8f0d9;font:700 12px 'DM Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.find .hd{flex-direction:column;align-items:flex-start;gap:4px}
+.find .hd span{font-size:15px}
+.find .hd h3{font-size:18px}
+.pop{position:absolute;left:14px;bottom:42px;z-index:4;width:min(270px,62%);max-height:46%;overflow:auto;background:color-mix(in srgb,var(--card) 65%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--red);padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.15);font-size:13px}
+.pop[hidden]{display:none}
+.pop h4{margin:0 0 6px;font:400 12px Anton,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--red);cursor:grab;touch-action:none;user-select:none}
+.pop h4:before{content:"\2807 ";letter-spacing:0}
+.pop.drag h4{cursor:grabbing}
+.pop h4{display:flex;align-items:center;gap:6px}
+.pop h4 span{flex:1}
+.pop .mn{background:none;border:0;color:var(--red);font:700 20px/1 'DM Sans',sans-serif;cursor:pointer;padding:0 4px}
+.pop.min div{display:none}
+.pop.min h4{margin:0}
+.pop div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--line)}
+.pop div span{font-weight:700}
+.pop div small{color:var(--muted);text-align:right}
+.find .hd h3{font:400 clamp(40px,7vw,84px)/.95 Anton,Impact,sans-serif;letter-spacing:-.01em;text-transform:uppercase}
+.find .hd span{font-size:17px}
+.find .hd{gap:8px}
+footer{padding:28px clamp(16px,4vw,44px);border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#top"><svg width="42" height="26" viewBox="0 0 64 40" aria-hidden="true"><path d="M2 30 8 14l10-4 0 22-6 4zM20 10l10 6v22l-10-6zM32 16l12-6 12 6 6 22-14-6-16 6z" fill="currentColor" transform="scale(.95)"/><path d="M42 18l1.5 4 4 1.5-4 1.5L42 29l-1.5-4-4-1.5 4-1.5z" fill="var(--bg)"/></svg>
+  <span><b>Food<br>Bazaar</b><small>Market Map</small></span></a>
+  <nav><a class="hide" href="#top"><i class="dot"></i>A market worth wandering</a></nav>
+</header>
+<main id="floor"><span id="top"></span>
+  <section class="find">
+    <div class="hd"><h3>Show me the ingredients</h3><span id="fres">Search the market for where they are</span></div>
+    <div class="sbox"><input id="q" type="search" placeholder="Try tomato, onion, penne pasta…" autocomplete="off" aria-label="Search items"><button id="qb">Find</button></div>
+    <div class="chips" id="chips"></div>
+  </section>
+  <div class="explore">
+    <div>
+      <div class="stagewrap">
+        <div class="stagehead"><h3>Market in Motion</h3><p id="sh">Explore the floor, aisle by aisle</p></div>
+        <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="rs" aria-label="Reset view">↺</button></div>
+        <div id="stage"></div>
+        <div class="pop" id="pop" hidden></div>
+        <div class="hint" id="hint">◎ Drag to orbit · scroll to zoom · select a department</div>
+        <div class="pad"><span></span><button class="u" data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
+        
+      </div>
+    </div>
+  </div>
+</main>
+<footer>© Food Bazaar · Show me the ingredients</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// id, name, x, z, tag, desc, find, know, icon, kind, colour
+const AI=['Sauces','Grains & Pasta','Canned Goods','Snacks','Baking','Breakfast','Household','Health & Wellness','Pet Supplies','Baby Care','Personal Care','Kitchen & Party'];
+const D=[
+['produce','Fresh Produce',-13.5,-9,'Start where the season shows off.','Heaps of fruit and vegetables, picked for flavor and arranged by color.','Back left','Seasonal, local-first','🍎','stall',0xdc463b],
+['bakery','Bakery',-6.8,-9,'Warm, crusty, still rising.','Loaves, pastries and sweet things from the oven all day.','Back left-center','Best before noon','🥖','stall',0xf0c24b],
+['dairy','Dairy',0.2,-9,'Cool, creamy, curious.','Milk, cheese, butter and cultured favorites.','Back center','Ask about local creameries','🥛','stall',0x234b36],
+['restrooms','Restrooms',12,-12,'A quiet moment.','Clean, accessible restrooms tucked in the back corner.','Back right','Accessible','🚻','block',0x9aa89c],
+['storage','Storage / Staff',18.5,-12,'Behind the scenes.','Staff-only receiving and storage.','Back right corner','Staff only','🔒','block',0x9aa89c],
+['spices','Spices & Herbs',-13.5,-3.5,'Smell your way around.','Whole spices, blends and fresh herbs sold by the scoop.','Left of center','Smell before you buy','🌿','stall',0x234b36],
+['global','Global Foods',-6.8,-3.5,'Pantry staples from everywhere.','Ingredients and snacks from dozens of kitchens around the world.','Center','Try something new','🌍','stall',0xdc463b],
+['local','Local Makers',0.2,-3.5,'Made nearby, made with care.','Small-batch jams, sauces and goods from neighborhood makers.','Center right','New makers monthly','🏷️','stall',0x234b36],
+['seating','Seating & Events',-7.3,2,'Sit. Taste. Stay awhile.','Communal tables for lunch breaks and pop-up tastings.','Middle of the floor','Event calendar posted weekly','🪑','seat',0xd9b27a],
+['prepared','Prepared Food',-13.5,7,'Hot, fresh and ready.','Grab-and-go meals and a rotating counter of chef specials.','Front left, beside the entrance','Lunch rush at noon','🍲','stall',0xdc463b],
+['flowers','Flowers & Plants',0,7,'Bring something green home.','Cut flowers, herbs and houseplants.','Front center-right','Fresh deliveries weekly','🌸','stall',0xf0c24b],
+['cold','Cold Items',24.3,2,'Chilled and frozen.','A long wall of refrigerated and frozen goods.','Along the right wall','Door-lit and well stocked','❄️','wall',0x9aa89c],
+['beverages','Beverages',11,11,'Something to sip.','Juices, sodas, tea, coffee and sparkling water.','Front right','Cold case by the checkout','🥤','bev',0xdc463b],
+['checkout','Checkout',18.5,11,'Almost out the door.','Staffed lanes and self-checkout.','Front right corner','Bring a bag','🧾','check',0x234b36],
+['entrance','Entrance',-6.8,13,'Come on in.','The market entrance is centered along the front edge, beside Prepared Food.','Front center · main entry','Main entrance','✦','none',0]
+];
+for(let i=0;i<12;i++){const top=i<4||(i>7&&i<10);D.push(['aisle'+(i+1),'Aisle '+(i+1),i<8?7.3+(i%4)*2.6:17.7+(i%2)*2.6,top?-5:3,AI[i]+'.','Shelves of '+AI[i].toLowerCase()+', stocked front to back.',top?'Right side, back row':'Right side, front row','Aisle '+(i+1)+' · '+AI[i],String(i+1),'aisle',0])}
+const $=s=>document.querySelector(s), byId=id=>D.find(d=>d[0]===id);
+let sel='entrance', mode='orbit';
+
+// ---------- UI ----------
+const IT=[['Tomato','produce'],['Onion','produce'],['Garlic','produce'],['Avocado','produce'],['Basil','spices'],['Cumin','spices'],['Paprika','spices'],['Sourdough','bakery'],['Baguette','bakery'],['Croissant','bakery'],['Milk','dairy'],['Cheddar cheese','dairy'],['Butter','dairy'],['Yogurt','dairy'],['Kimchi','global'],['Tortillas','global'],['Coconut milk','global'],['Honey','local'],['Strawberry jam','local'],['Hot sauce','local'],['Sunflowers','flowers'],['Potted basil','flowers'],['Chicken soup','prepared'],['Roast chicken','prepared'],['Orange juice','beverages'],['Sparkling water','beverages'],['Soda','beverages'],['Cola','beverages'],['Diet soda','beverages'],['Coffee beans','beverages'],['Ice cream','cold'],['Frozen peas','cold'],['Marinara sauce','aisle1',['tomato']],['Tomato paste','aisle1'],['Ketchup','aisle1',['tomato']],['Tomato soup','aisle3'],['Cherry tomatoes','produce'],['Salsa','aisle1'],['Parmesan','dairy'],['Shallots','produce'],['Chicken broth','aisle3'],['Eggs','dairy'],['Vanilla extract','aisle5'],['Bread','bakery'],['Potatoes','produce'],['Lemons','produce'],['Olive oil','aisle1'],['Penne pasta','aisle2'],['Spaghetti','aisle2'],['Rice','aisle2'],['Canned beans','aisle3'],['Chickpeas','aisle3'],['Canned tomatoes','aisle3'],['Potato chips','aisle4'],['Pretzels','aisle4'],['Flour','aisle5'],['Sugar','aisle5'],['Cereal','aisle6'],['Oatmeal','aisle6'],['Paper towels','aisle7'],['Dish soap','aisle7'],['Vitamin C','aisle8'],['Bandages','aisle8'],['Dog food','aisle9'],['Cat food','aisle9'],['Cat litter','aisle9'],['Dog treats','aisle9'],['Bird seed','aisle9'],['Diapers','aisle10'],['Baby wipes','aisle10'],['Baby formula','aisle10'],['Baby food','aisle10'],['Shampoo','aisle11'],['Toothpaste','aisle11'],['Deodorant','aisle11'],['Body lotion','aisle11'],['Razors','aisle11'],['Aluminum foil','aisle12'],['Paper plates','aisle12'],['Napkins','aisle12'],['Trash bags','aisle12'],['Light bulbs','aisle12'],['Batteries','aisle12']];
+const FAM={tomato:['tomato','ketchup','marinara','salsa'],pasta:['pasta','penne','spaghetti','marinara','parmesan','olive oil','basil'],onion:['onion','garlic','shallot','broth'],dairy:['milk','cheddar','parmesan','butter','yogurt','cream','eggs'],breakfast:['cereal','oatmeal','milk','honey','coffee','orange juice','yogurt','bread','jam'],bread:['bread','sourdough','baguette','croissant','butter','jam','honey'],baking:['flour','sugar','butter','eggs','vanilla','honey'],curry:['cumin','paprika','rice','chickpeas','coconut milk','onion','garlic'],snacks:['chips','pretzels','salsa','sparkling','hot sauce'],party:['plates','napkins','cups','sparkling','orange juice','ice cream','sunflowers'],soup:['soup','broth','sourdough','onion','potato'],pets:['dog','cat','bird'],baby:['baby','diaper','formula'],personal:['shampoo','toothpaste','deodorant','lotion','razor','bandages','vitamin'],cleaning:['dish soap','paper towel','trash','light bulb','batteries']};
+const ING={'ketchup':['tomato'],'marinara sauce':['tomato','garlic','onion','basil','olive oil'],'salsa':['tomato','onion','garlic'],'tomato soup':['tomato'],'tomato paste':['tomato'],'canned tomatoes':['tomato'],'chicken soup':['chicken','onion','garlic','broth'],'chicken broth':['chicken','onion'],'roast chicken':['chicken','garlic'],'hot sauce':['pepper','garlic'],'strawberry jam':['strawberry','sugar'],'potato chips':['potato'],'sourdough':['flour'],'bread':['flour'],'baguette':['flour'],'croissant':['flour','butter','eggs'],'pretzels':['flour'],'tortillas':['flour'],'ice cream':['milk','cream','sugar'],'yogurt':['milk'],'cheddar cheese':['milk'],'parmesan':['milk'],'butter':['milk','cream'],'baby formula':['milk'],'cereal':['sugar','oats'],'oatmeal':['oats'],'orange juice':['orange'],'coconut milk':['coconut'],'vanilla extract':['vanilla']};
+const famsOf=it=>ING[it[0].toLowerCase()]||[];
+const relOf=it=>{const t=it[0].toLowerCase();return IT.filter(j=>j===it||j[0].toLowerCase().includes(t)||famsOf(j).includes(t))};
+let lastAll=[];
+function showPop(list){const p=$('#pop');p.innerHTML='';if(!list||!list.length){p.hidden=true;return}p.hidden=false;const h=document.createElement('h4'),t=document.createElement('span'),m=document.createElement('button');t.textContent='Highlighted ('+list.length+')';m.type='button';m.className='mn';m.setAttribute('aria-label','Minimize or expand');m.textContent=p.classList.contains('min')?'+':'−';m.onclick=()=>{p.classList.toggle('min');m.textContent=p.classList.contains('min')?'+':'−'};h.append(t,m);p.appendChild(h);list.forEach(i=>{const r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('small');a.textContent=i[0];b.textContent=byId(i[1])[1];r.append(a,b);p.appendChild(r)})}
+const SUG=['Tomato','Onion','Penne pasta','Milk','Sourdough','Olive oil','Cereal'];
+let curItem='';const chips=$('#chips');
+function showChips(list){chips.innerHTML='';list.forEach(it=>{const b=document.createElement('button');b.className='chip';b.textContent=it[0];b.dataset.item=it[0];b.onclick=()=>pickItem(it);chips.appendChild(b)});panel()}
+function pickItem(it){curItem=it[0];const sv={...g};go(it[1]);Object.assign(g,sv);moveRing(new Set(relOf(it).map(i=>i[1]).concat(it[1])));showPop([it].concat(relOf(it).filter(j=>j!==it)));panel();$('.stagewrap').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function search(){const v=$('#q').value.trim().toLowerCase();if(!v){showChips(SUG.map(s=>IT.find(i=>i[0]===s)));$('#fres').textContent='Search the market for where they are';return}
+ const nm=i=>i[0].toLowerCase().includes(v);lastAll=IT.filter(i=>nm(i)||byId(i[1])[1].toLowerCase().includes(v)||(v.length>2&&famsOf(i).some(f=>f.includes(v)))).sort((a,b)=>nm(b)-nm(a));const r=lastAll.slice(0,10);showChips(r);if(!r.length){const t=$('#q').value.trim(),b=document.createElement('button');b.className='chip';b.textContent='+ Add “'+t+'” to the market';b.onclick=()=>addItem(t);chips.appendChild(b)}return r}
+$('#q').addEventListener('input',()=>{const r=search();moveRing(r?(r.length?new Set(lastAll.map(i=>i[1])):new Set()):undefined);showPop(r&&r.length?lastAll:null)});
+const KW={aisle9:['dog','cat','pet','puppy','kitten','bird','litter','leash'],aisle10:['baby','diaper','wipe','formula','toddler','pacifier','kids'],aisle11:['shampoo','soap','tooth','deodorant','lotion','razor','makeup','skin','hair','conditioner','perfume','floss'],aisle12:['foil','plate','napkin','cup','bulb','battery','candle','party','balloon','utensil','straw']};
+function addItem(t){const l=t.toLowerCase();const a=Object.keys(KW).find(k=>KW[k].some(w=>l.includes(w)))||'aisle12';const it=[t.charAt(0).toUpperCase()+t.slice(1),a];IT.push(it);$('#q').value='';showChips([it]);pickItem(it)}
+function submit(){const r=search();if(r&&r[0])pickItem(r[0]);else{const t=$('#q').value.trim();if(t)addItem(t)}}
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
+$('#qb').onclick=submit;
+showChips(SUG.map(s=>IT.find(i=>i[0]===s)));
+function panel(){const d=byId(sel);
+ $('#sh').textContent=d[1]+' · '+d[6]+' — '+d[4];
+ document.querySelectorAll('.chip').forEach(e=>e.classList.toggle('on',e.dataset.item===curItem))}
+
+// ---------- 3D ----------
+const stage=$('#stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(40,1,.1,300);
+scene.add(new THREE.AmbientLight(0xffffff,.85));
+const sun=new THREE.DirectionalLight(0xfff3d6,.6);sun.position.set(-20,40,25);scene.add(sun);
+const world=new THREE.Group();scene.add(world);
+let cid='';
+const M={};const mat=c=>M[c]||(M[c]=new THREE.MeshLambertMaterial({color:c}));
+function box(w,h,d,c,x,y,z,rx){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);if(rx)m.rotation.x=rx;m.userData.id=cid;world.add(m);return m}
+function cyl(r,h,c,x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),mat(c));m.position.set(x,y,z);m.userData.id=cid;world.add(m);return m}
+function label(t,x,y,z,w){const c=document.createElement('canvas');c.width=600;c.height=140;const g=c.getContext('2d');
+ g.fillStyle='#f8f0d9';g.fillRect(0,0,600,140);g.strokeStyle='#234b36';g.lineWidth=6;g.strokeRect(4,4,592,132);
+ g.fillStyle='#234b36';g.font='72px Anton, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t.toUpperCase(),300,76);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(w,w*140/600,1);s.position.set(x,y,z);world.add(s)}
+function plant(x,z,s=1){cyl(.35*s,.5*s,0x9a5b34,x,.25*s,z);const m=new THREE.Mesh(new THREE.SphereGeometry(.6*s,10,8),mat(0x3f7a45));m.position.set(x,.9*s,z);world.add(m)}
+const FR=[0xdc463b,0xf0c24b,0x5a8f4e,0xd98a3d,0xe8d9b0];
+const obs=[];
+function stall(d){const [id,n,x,z,,,,,,,c]=d;cid=id;
+ box(6,1,1.6,0xc99a5b,x,.5,z);
+ for(let i=0;i<8;i++)box(.55,.5,.7,FR[(i+id.length)%5],x-2.6+i*.75,1.2,z+.15);
+ for(let i=0;i<6;i++)box(1,.12,2.4,i%2?0xf8f0d9:c,x-2.5+i,2.7,z+.2,-.3);
+ box(.12,2.6,.12,0x6b4a2a,x-3,1.3,z+1);box(.12,2.6,.12,0x6b4a2a,x+3,1.3,z+1);
+ for(let i=0;i<7;i++)box(.6,.5,.6,FR[(i+2)%5],x-2.4+i*.8,.25,z+1.3);
+ label(n,x,3.9,z,4.2);obs.push([x,z,3.3,1.3])}
+function aisle(d){const i=+d[8],x=d[2],z=d[3];cid=d[0];
+ box(1.4,2.2,7,0xa9783f,x,1.1,z);
+ for(let k=0;k<9;k++)for(let r=0;r<3;r++){box(.35,.35,.5,FR[(k+r+i)%5],x-.55,.5+r*.7,z-3+k*.75);box(.35,.35,.5,FR[(k*2+r+i)%5],x+.55,.5+r*.7,z-3+k*.75)}
+ label(String(i),x,3.1,z,1.3);obs.push([x,z,.9,3.6])}
+function cv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return new THREE.CanvasTexture(c)}
+function spr(t,x,y,z,w,h){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));s.scale.set(w,h,1);s.position.set(x,y,z);world.add(s)}
+function decal(t,x,z,w,d,y){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y||.04,z);world.add(m)}
+const GR='#234b36',RD='#dc463b',YL='#efb83a',CR='#f8f0d9',INK='#1b1a1a',LF='#1d4a35',SF='Instrument Serif, Georgia, serif';
+function rr(g,x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)}
+function ell(g,x,y,rx,ry,c,rot){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,rot||0,0,6.283);g.fill()}
+function extras(){const el=ell;cid='deco';
+ const flat=(w,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(c));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);world.add(m)};
+ flat(50,17,0xb4b1a6,3,.005,22.5);flat(47,2.2,0xe8d9b0,3,.012,14.7);
+ for(let j=0;j<=13;j++){box(.12,.02,3.2,0xf8f8f0,-18+j*3.2,.03,19.8);box(.12,.02,3.2,0xf8f8f0,-18+j*3.2,.03,26.5)}
+ const CC=[0xdc463b,0x234b36,0xf2e8c8,0x1b1a1a,0xefb83a,0x4a6b8a];
+ const car=(x,z,c)=>{box(1.5,.6,2.6,c,x,.55,z);box(1.3,.5,1.3,0xdfe6e8,x,1.05,z-.1);box(1.55,.25,2.3,0x222222,x,.2,z)};
+ [0,2,3,6,8,9,11].forEach((k,i)=>car(-16.4+k*3.2,19.8,CC[i%6]));[1,4,5,7,10,12].forEach((k,i)=>car(-16.4+k*3.2,26.5,CC[(i+2)%6]));
+}
+function build(){
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(47,27),mat(0xf0ead6));fl.rotation.x=-Math.PI/2;fl.position.set(3,0,0);world.add(fl);
+ const gr=new THREE.GridHelper(47,47,0xdcd4b8,0xe3dcc3);gr.position.set(3,.02,0);gr.scale.z=27/47;world.add(gr);
+ 
+ cid='wall';const W=0xb8ad88;
+ box(47,3.4,.4,W,3,1.7,-13.5);box(.4,3.4,27,W,-20.5,1.7,0);box(.4,3.4,27,W,26.5,1.7,0);
+ box(10.7,3.4,.4,W,-14.65,1.7,13.5);box(30.3,3.4,.4,W,10.85,1.7,13.5);
+ D.forEach(d=>{const k=d[9],id=d[0],x=d[2],z=d[3];
+  if(k==='stall')stall(d);else if(k==='aisle')aisle(d);
+  else if(k==='block'){cid=id;box(5,3,3,0xcfc9ac,x,1.5,z-.5);label(d[1],x,3.9,z,3.6);obs.push([x,z,2.5,1.8])}
+  else if(k==='wall'){cid=id;box(1.2,3,19,0xa6b3a7,x,1.5,z-3);for(let i=0;i<8;i++)box(.1,2.2,1.6,0xdfe8e2,x-.65,1.6,z-9+i*2);label('Cold items',x-1.5,3.9,z-3,3.6);obs.push([x,z-3,.8,9.5])}
+  else if(k==='seat'){cid=id;for(let i=0;i<3;i++){const tx=x+(i-1)*3.2,tz=z+(i%2)*2.4;cyl(.9,.1,0xd9b27a,tx,1,tz);cyl(.1,1,0x6b4a2a,tx,.5,tz);for(let a=0;a<4;a++){const t=a*Math.PI/2;cyl(.28,.5,0xb07a3e,tx+Math.cos(t)*1.4,.25,tz+Math.sin(t)*1.4)}obs.push([tx,tz,1.6,1.6])}label(d[1],x,3.4,z,4.2)}
+  else if(k==='bev'){cid=id;box(6,2.2,1.2,0xa9783f,x,1.1,z);for(let i=0;i<10;i++)for(let r=0;r<3;r++)box(.3,.5,.5,FR[(i+r)%5],x-2.7+i*.6,.5+r*.7,z+.7);label(d[1],x,3.4,z,3.6);obs.push([x,z,3.2,1.2])}
+  else if(k==='check'){cid=id;for(let i=0;i<4;i++){const cx=x-3.45+i*2.3;box(.9,1.1,2.4,0x234b36,cx,.55,z);box(.5,.1,2.4,0x1b1a1a,cx,1.15,z);obs.push([cx,z,.6,1.3])}label(d[1],x,3.4,z,3.6)}});
+ 
+ 
+ cid='entrance';label('Entrance',-6.8,3.8,13.5,3.8);extras();
+}
+// ring highlight
+const HM={};
+const hl=m=>{const k=m.color.getHex();return HM[k]||(HM[k]=new THREE.MeshLambertMaterial({color:new THREE.Color(k).lerp(new THREE.Color(0xdc463b),.75),emissive:0xdc463b,emissiveIntensity:.35}))};
+function lit(ids){world.children.forEach(m=>{if(m.isMesh&&m.userData.id){m.userData.m0=m.userData.m0||m.material;m.material=ids.has(m.userData.id)?hl(m.userData.m0):m.userData.m0}})}
+function moveRing(ids){lit(ids||new Set([sel]))}
+
+// ---------- camera ----------
+const g={th:0,ph:.95,dist:60,tx:3,tz:6}, c={...g};
+const home={th:0,ph:.95,dist:60,tx:3,tz:6};
+const clampG=()=>{g.ph=Math.max(.25,Math.min(1.45,g.ph));g.dist=Math.max(9,Math.min(70,g.dist))};
+const W={x:-6.8,z:11,yaw:0,pitch:0}, keys={}, pad={};
+const blocked=(x,z)=>x<-19.6||x>20.6||z<-12.6||z>12.8||obs.some(o=>Math.abs(x-o[0])<o[2]+.4&&Math.abs(z-o[1])<o[3]+.4);
+function tryMove(dx,dz){if(!blocked(W.x+dx,W.z))W.x+=dx;if(!blocked(W.x,W.z+dz))W.z+=dz}
+function go(id){sel=id;panel();moveRing();showPop(IT.filter(i=>i[1]===id));const d=byId(id);
+ if(mode==='orbit'){g.tx=d[2];g.tz=d[3];g.dist=id.startsWith('aisle')?18:24;g.ph=.9}
+ else{let z=d[3]+(d[9]==='aisle'?5.5:4.5);if(id==='entrance')z=11.5;if(d[9]==='wall'){W.x=d[2]-5;W.z=d[3];W.yaw=-Math.PI/2;return}
+  z=Math.min(z,12.2);while(blocked(d[2],z)&&z<12.2)z+=.5;W.x=d[2];W.z=z;W.yaw=0;W.pitch=0}}
+function setMode(m){mode=m;document.body.classList.toggle('walk',m==='walk');
+ 
+ 
+ 
+ $('#hint').textContent=m==='walk'?'◎ Walking the market':'◎ Drag to orbit · scroll to zoom · select a department';
+ cam.fov=m==='walk'?72:40;cam.updateProjectionMatrix();
+ if(m==='walk'){go(sel)}}
+
+$('#zi').onclick=()=>{g.dist*=.8;clampG()};$('#zo').onclick=()=>{g.dist*=1.25;clampG()};
+$('#rs').onclick=()=>{setMode('orbit');Object.assign(g,home);sel='entrance';curItem='';$('#q').value='';moveRing(new Set());showPop(null);const p=$('#pop');p.classList.remove('min');p.style.left=p.style.top=p.style.bottom='';showChips(SUG.map(s=>IT.find(i=>i[0]===s)));$('#sh').textContent='Explore the floor, aisle by aisle'};
+
+// pointer input
+const ptrs=new Map();let moved=0,pinch=0;
+const el=renderer.domElement;
+el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+el.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+ if(ptrs.size===2){const[a,b]=[...ptrs.values()];const n=Math.hypot(a[0]-b[0],a[1]-b[1]);if(mode==='orbit'){g.dist*=pinch/n;clampG()}pinch=n;return}
+ if(mode==='orbit'){g.th-=dx*.006;g.ph-=dy*.005;clampG()}else{W.yaw-=dx*.005;W.pitch=Math.max(-1,Math.min(1,W.pitch-dy*.004))}});
+el.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(moved<6&&ptrs.size===0)pick(e)});
+el.addEventListener('pointercancel',e=>ptrs.delete(e.pointerId));
+el.addEventListener('wheel',e=>{e.preventDefault();if(mode==='orbit'){g.dist*=1+e.deltaY*.0012;clampG()}else tryMove(-Math.sin(W.yaw)*-e.deltaY*.012,-Math.cos(W.yaw)*-e.deltaY*.012)},{passive:false});
+const ray=new THREE.Raycaster();
+function pick(e){const r=el.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),cam);
+ const h=ray.intersectObjects(world.children).find(i=>i.object.userData.id&&i.object.userData.id!=='wall'&&i.object.userData.id!=='deco');if(h)go(h.object.userData.id)}
+addEventListener('keydown',e=>{if(mode==='walk'&&/Arrow|^[wasd]$/i.test(e.key)){keys[e.key.toLowerCase()]=1;e.preventDefault()}});
+addEventListener('keyup',e=>delete keys[e.key.toLowerCase()]);
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{pad[k]=1;e.preventDefault()});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>pad[k]=0))});
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);
+(()=>{const p=$('#pop'),w=$('.stagewrap');let o=null;
+ p.addEventListener('pointerdown',e=>{if(!e.target.closest('h4')||e.target.closest('button'))return;const a=p.getBoundingClientRect();o=[e.clientX-a.left,e.clientY-a.top];p.setPointerCapture(e.pointerId);p.classList.add('drag');p.style.bottom='auto';e.preventDefault()});
+ p.addEventListener('pointermove',e=>{if(!o)return;const r=w.getBoundingClientRect(),a=p.getBoundingClientRect();p.style.left=Math.max(0,Math.min(r.width-a.width,e.clientX-r.left-o[0]))+'px';p.style.top=Math.max(0,Math.min(r.height-a.height,e.clientY-r.top-o[1]))+'px'});
+ ['pointerup','pointercancel'].forEach(t=>p.addEventListener(t,()=>{o=null;p.classList.remove('drag')}))})();
+
+let last=performance.now();
+function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(mode==='orbit'){for(const k in g)c[k]+=(g[k]-c[k])*.12;
+  cam.position.set(c.tx+c.dist*Math.sin(c.ph)*Math.sin(c.th),c.dist*Math.cos(c.ph),c.tz+c.dist*Math.sin(c.ph)*Math.cos(c.th));cam.lookAt(c.tx,0,c.tz)}
+ else{const f=(keys.w||keys.arrowup||pad.f?1:0)-(keys.s||keys.arrowdown||pad.b?1:0),tn=(keys.arrowleft||pad.l?1:0)-(keys.arrowright||pad.r?1:0),st=(keys.d?1:0)-(keys.a?1:0);
+  W.yaw+=tn*1.8*dt;const sp=5*dt;
+  tryMove((-Math.sin(W.yaw)*f+Math.cos(W.yaw)*st)*sp,(-Math.cos(W.yaw)*f-Math.sin(W.yaw)*st)*sp);
+  cam.position.set(W.x,1.7,W.z);cam.rotation.set(W.pitch,W.yaw,0,'YXZ')}
+ renderer.render(scene,cam);requestAnimationFrame(tick)}
+
+(document.fonts?Promise.all([document.fonts.load('72px Anton'),document.fonts.load('72px Instrument Serif')]).catch(()=>{}):Promise.resolve()).then(()=>{build();moveRing();panel();resize();requestAnimationFrame(tick)});
+</script>
+</body>
+</html>
